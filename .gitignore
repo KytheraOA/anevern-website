@@ -19,8 +19,11 @@ WIP-*
 # ----------------------------------------------------------------------------------- #
 # Python scripts for automation, variables, & output logs
 # ----------------------------------------------------------------------------------- #
+update_timestamps.py
+# Generate timestamps for pages
+
 generate_gallery.py
-# generates gallery card code for me to copy-paste into gallery pages
+# Generates gallery card code for me to copy-paste into gallery pages
 
 deploy.sh 
 # Generates static site and uploads it to my webhost
