@@ -1,6 +1,11 @@
+// GalleryCard v0.1.4
+
+import type { MouseEvent, ReactNode } from 'react';
+
 // This tells TypeScript that these hooks exist globally in Mintlify's environment
-declare const useState: any;
-declare const useEffect: any;
+declare const useState: typeof import('react').useState;
+declare const useEffect: typeof import('react').useEffect;
+declare const useRef: typeof import('react').useRef;
 
 interface GalleryItem {
   title: string;
@@ -8,8 +13,8 @@ interface GalleryItem {
   alt?: string;
   date: string;
   media: string;
-  description?: string;
-  focalPoint?: 'top' | 'center' | 'bottom' | 'left' | 'right';
+  description?: ReactNode;
+  focalPoint?: string;
 }
 
 interface GalleryCardProps {
@@ -17,40 +22,75 @@ interface GalleryCardProps {
 }
 
 export const GalleryCard = ({ items }: GalleryCardProps) => {
-  // TypeScript will infer the type from the initial value (null).
-  const [selectedIndex, setSelectedIndex] = useState(null);
-  const openLightbox = (index: number, e: any) => {
+  const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
+  const lightboxRef = useRef<HTMLDivElement | null>(null);
+  const closeButtonRef = useRef<HTMLButtonElement | null>(null);
+  const openerRef = useRef<HTMLButtonElement | null>(null);
+  const openLightbox = (index: number, e: MouseEvent<HTMLButtonElement>) => {
     e.preventDefault();
+    openerRef.current = e.currentTarget;
     setSelectedIndex(index);
   };
-  const closeLightbox = (e?: any) => {
+  const closeLightbox = (e?: MouseEvent<HTMLElement>) => {
     if (e && 'stopPropagation' in e) e.stopPropagation();
     setSelectedIndex(null);
+    setTimeout(() => {
+      openerRef.current?.focus();
+    }, 0);
   };
-  const showNext = (e?: any) => {
+  const showNext = (e?: MouseEvent<HTMLButtonElement>) => {
     if (e) e.stopPropagation();
-    // Use a standard function instead of an arrow function for 'prev' 
-    // to avoid the implicit 'any' error in this specific sandbox.
-    setSelectedIndex(function(prev: any) {
+    setSelectedIndex(function(prev) {
       return prev !== null ? (prev + 1) % items.length : null;
     });
   };
-  const showPrev = (e?: any) => {
+  const showPrev = (e?: MouseEvent<HTMLButtonElement>) => {
     if (e) e.stopPropagation();
-    setSelectedIndex(function(prev: any) {
+    setSelectedIndex(function(prev) {
       return prev !== null ? (prev - 1 + items.length) % items.length : null;
     });
   };
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') closeLightbox();
-      if (e.key === 'ArrowRight') showNext();
-      if (e.key === 'ArrowLeft') showPrev();
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        closeLightbox();
+      }
+      if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        showNext();
+      }
+      if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        showPrev();
+      }
+      if (e.key === 'Tab' && lightboxRef.current) {
+        const focusable = lightboxRef.current.querySelectorAll<HTMLElement>(
+          'button:not([disabled]), [href], [tabindex]:not([tabindex="-1"])'
+        );
+        if (!focusable.length) return;
+
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+        if (!lightboxRef.current.contains(document.activeElement)) {
+          e.preventDefault();
+          first.focus();
+        } else if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
+      }
     };
     if (selectedIndex !== null) {
       window.addEventListener('keydown', handleKeyDown);
       document.documentElement.classList.add('gallery-open');
+      setTimeout(() => {
+        closeButtonRef.current?.focus();
+      }, 0);
     }
     return () => {
       window.removeEventListener('keydown', handleKeyDown);
@@ -64,31 +104,37 @@ export const GalleryCard = ({ items }: GalleryCardProps) => {
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 mt-8">
         {items.map((item: GalleryItem, index: number) => (
           <div 
-            key={index} 
-            className="gallery-card group cursor-pointer not-prose relative rounded-2xl overflow-hidden transition-all bg-white/5 p-3 border border-white/10"
-            onClick={(e) => openLightbox(index, e)}
+            key={item.image}
+            className="gallery-card group not-prose relative rounded-2xl overflow-hidden transition-all bg-white/5 p-3 border border-white/10"
           >
-            <div className="aspect-[4/3] overflow-hidden">
-              <img 
-                src={item.image} 
-                alt={item.alt || item.title}
-                className="w-full h-full object-cover"
-                style={{ objectPosition: item.focalPoint || 'center' }}
-              />
-            </div>
-            <div className="p-4">
-              <h3 className="text-lg font-semibold m-0 text-white">{item.title}</h3>
-                <div className="flex flex-col -space-y-1">
-                  <p className="text-sm opacity-70 m-0 text-gray-400">
-                    {item.date} • {item.media}
-                  </p>
-                </div>
-                {item.description && (
-                  <div className="text-sm mt-2 text-gray-400 leading-none not-prose">
-                    {item.description}
+            <button
+              type="button"
+              className="w-full p-0 border-0 bg-transparent text-left cursor-pointer rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8576c6] focus-visible:ring-offset-2 focus-visible:ring-offset-transparent"
+              aria-label={`Open ${item.title} in gallery`}
+              onClick={(e) => openLightbox(index, e)}
+            >
+              <div className="aspect-[4/3] overflow-hidden">
+                <img
+                  src={item.image}
+                  alt={item.alt || item.title}
+                  className="w-full h-full object-cover"
+                  style={{ objectPosition: item.focalPoint || 'center' }}
+                />
+              </div>
+              <div className="p-4">
+                <h3 className="text-lg font-semibold m-0 text-white">{item.title}</h3>
+                  <div className="flex flex-col -space-y-1">
+                    <p className="text-sm opacity-70 m-0 text-gray-400">
+                      {item.date} • {item.media}
+                    </p>
                   </div>
-                )}
-            </div>
+              </div>
+            </button>
+            {item.description && (
+              <div className="text-sm px-4 pb-4 text-gray-400 leading-none not-prose">
+                {item.description}
+              </div>
+            )}
           </div>
         ))}
       </div>
@@ -96,6 +142,11 @@ export const GalleryCard = ({ items }: GalleryCardProps) => {
       {/* Lightbox Overlay */}
       {selectedIndex !== null && (
         <div 
+          ref={lightboxRef}
+          role="dialog"
+          aria-modal="true"
+          aria-label={`${items[selectedIndex]?.title} image gallery`}
+          aria-describedby="gallery-lightbox-caption"
           className="animate-in fade-in duration-200"
           style={{ 
             position: 'fixed',
@@ -122,6 +173,7 @@ export const GalleryCard = ({ items }: GalleryCardProps) => {
           >
             <div className="w-full flex justify-end px-4 mb-2">
               <button 
+                ref={closeButtonRef}
                 onClick={(e) => { e.stopPropagation(); closeLightbox(); }}
                 className="text-white/70 hover:text-white transition-colors p-2 bg-black/20 rounded-full"
                 aria-label="Close gallery"
@@ -149,7 +201,7 @@ export const GalleryCard = ({ items }: GalleryCardProps) => {
                 </svg>
               </button>
 
-              <div className="text-center mx-4">
+              <div id="gallery-lightbox-caption" className="text-center mx-4" aria-live="polite">
                 <h2 className="text-xl md:text-2xl font-semibold text-white m-0 leading-tight">
                   {items[selectedIndex]?.title}
                 </h2>

@@ -1,9 +1,15 @@
+/* style.css v0.1.0 */
+
 /*-----------------------------------------------------------------------------------*/
 /*	01. Fonts
 /*-----------------------------------------------------------------------------------*/
 @import url('https://fonts.googleapis.com/css2?family=Agdasima:wght@400;700&display=swap');
 @import url('https://fonts.googleapis.com/css2?family=Amatic+SC:wght@400;700&display=swap');
 @import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&display=swap');
+
+:root {
+  --anevern-accent: #8576c6;
+}
 
 body {
   font-family: 'Agdasima', sans-serif;
@@ -40,7 +46,7 @@ a { /* Link style */
 
 /* mouse over link */
 a:hover {
-  color: #8576c6 !important;
+  color: var(--anevern-accent) !important;
 }
 
 /* monospace font */
@@ -101,7 +107,6 @@ header#header,
 header#header > div,
 header#header .eyebrow {
   background: transparent !important;
-  background-color: transparent !important;
   border: none !important;
   box-shadow: none !important;
 }
@@ -172,7 +177,6 @@ nav[aria-label="Sidebar"],
   font-size: 20px !important;
   border-right: 1px solid rgba(48, 48, 48, 0.8);
   border-top: 3px solid rgba(48, 48, 48, 0.8);
-  padding-top: -1rem !important;
 }
 
 /* Target the actual links and group headers */
@@ -190,7 +194,7 @@ nav[aria-label="Sidebar"],
 .sidebar-title, 
 .sidebar-title span {
   font-weight: 500 !important;    /* Makes it extra bold */
-  color: #8576c6 !important;      /* Replace with your preferred hex color */
+  color: var(--anevern-accent) !important;
   text-transform: uppercase;      /* Optional: makes it all caps for a cleaner look */
   letter-spacing: 0.05em;         /* Optional: adds a bit of space between letters */
 }
@@ -214,13 +218,13 @@ h3.sidebar-title span {
 [class*="sidebar"] a[aria-current="page"],
 [class*="sidebar"] a.active,
 .nav-link-active {
-  color: #8576c6 !important;
+  color: var(--anevern-accent) !important;
 }
 /* Ensure the icon next to the active link also turns purple (if applicable) */
 .sidebar-item-active svg,
 [aria-current="page"] svg {
-  fill: #8576c6 !important;
-  color: #8576c6 !important;
+  fill: var(--anevern-accent) !important;
+  color: var(--anevern-accent) !important;
 }
 
 /*-----------------------------------------------------------------------------------*/
@@ -524,7 +528,6 @@ footer div:has(a[href*="mintlify.com"]) {
 [data-component-name="frame"],
 [data-component-name="frame"] div,
 [data-component-name="frame"] svg {
-  background-image: none !important;
   background: none !important;
   mask-image: none !important;
   -webkit-mask-image: none !important;
@@ -665,7 +668,6 @@ div:has(> .tight-footnotes) {
 /* Ensure the list items inside don't fight the shrink */
 .tight-footnotes ul, 
 .tight-footnotes li:last-child {
-  margin-bottom: 1px !important;
   margin-bottom: 0.5rem !important;
   padding-bottom: 0 !important;
 }
